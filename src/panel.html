@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Przystań · Valheim</title>
+  <style>/* css */</style>
+</head>
+<body>
+  <form id="setup" hidden>
+    <h1 id="setupTitle">Repozytorium zapisów</h1>
+    <p>Wszyscy gracze potrzebują dostępu do tego samego prywatnego repozytorium na GitHubie.</p>
+    <label for="repoInput">Adres lub właściciel/nazwa</label>
+    <input id="repoInput" placeholder="https://github.com/grupa/valheim-saves" autocomplete="off"
+           autocapitalize="off" spellcheck="false" required maxlength="200">
+    <div class="actions">
+      <button id="cancel" type="button" hidden>Anuluj</button>
+      <button type="submit" class="primary">Połącz</button>
+    </div>
+    <div role="status" id="feedback"></div>
+    <details>
+      <summary>Pierwsze logowanie</summary>
+      <p>Zainstaluj Git i GitHub CLI. W terminalu uruchom <code>gh auth login</code> lub na Windowsie otwórz <code>scripts/Logowanie.cmd</code>. W polu powyżej podaj sam adres, bez tokenu.</p>
+    </details>
+  </form>
+
+  <main hidden>
+    <header>
+      <h1>Światy</h1>
+      <button id="refresh" title="Odśwież listę" aria-label="Odśwież listę">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
+      </button>
+      <button id="settings" title="Zmień repozytorium">
+        <span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </header>
+
+    <section id="library" aria-label="Lista światów">
+      <div class="columns">
+        <span>Nazwa</span><span>Źródło</span><span>Wersja</span><span>Sesja</span>
+      </div>
+      <div id="list"></div>
+      <div id="empty" hidden>
+        <b>Brak światów</b>
+        <p>Zapisz świat w grze, zamknij Valheim i odśwież listę.</p>
+      </div>
+    </section>
+
+    <div id="message" role="status"></div>
+    <footer>
+      <div class="actions">
+        <button id="join">Dołącz do gry</button>
+        <button id="status">Sprawdź sesję</button>
+        <button id="publish">Udostępnij</button>
+        <button id="unlock" class="danger">Odblokuj awaryjnie</button>
+        <button id="finish" class="primary">Wyślij zapis</button>
+        <button id="replace" class="primary">Zrób kopię i pobierz</button>
+        <button id="play" class="primary">Graj</button>
+      </div>
+      <p id="hint"></p>
+    </footer>
+  </main>
+  <div id="startup" role="alert">Wczytywanie…</div>
+  <script>/* js */</script>
+</body>
+</html>

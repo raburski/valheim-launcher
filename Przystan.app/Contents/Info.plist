@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>app.przystan.valheimsync</string>
+<key>CFBundleExecutable</key><string>Przystan</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleName</key><string>Przystań</string>
+<key>CFBundleDisplayName</key><string>Przystań</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+</dict></plist>

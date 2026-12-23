@@ -10,7 +10,7 @@ CONFIG=DATA/'config.json'
 PREFIX='refs/heads/world/'
 TOKEN=secrets.token_hex(24)
 guard=threading.RLock()
-view={'repo':'','busy':False,'msg':'Wybierz świat lub dołącz do gry.','error':False,'remote':{},'confirm':'','worlds':[]}
+view={'repo':'','busy':False,'msg':'','error':False,'remote':{},'confirm':'','worlds':[]}
 last=time.monotonic()
 
 def valid(name):
@@ -52,7 +52,7 @@ def configure(value):
     except Exception:
         bind(previous)
         raise
-    update(repo=repo,remote=names,msg='Połączono z '+repo+'. '+('Wybierz świat.' if names else 'Wybierz lokalny świat, aby go udostępnić.'))
+    update(repo=repo,remote=names,msg='')
 
 def load_config():
     if CONFIG.is_file():
@@ -125,7 +125,7 @@ def discover():
 def refresh():
     report('Szukam wspólnych światów na GitHubie…')
     update(remote=discover())
-    report('Lista jest aktualna. Wybierz świat lub udostępnij lokalny zapis.')
+    report('')
 
 def console():
     print('Przystań • Valheim')
@@ -194,8 +194,8 @@ def action(a,name,proof):
     with l.mutex():
         report('Sprawdzam świat '+name+'…')
         if a=='status':
-            info=inspect(name)
-            report('Host: '+info['host']+' • '+info['since'] if info['host'] else 'Świat wolny. Możesz grać solo albo hostować.')
+            inspect(name)
+            report('')
         elif a=='publish':
             l.closed()
             f=l.local()
@@ -207,7 +207,7 @@ def action(a,name,proof):
             l.push(sha)
             l.save_state(baseline=l.digest(f))
             inspect(name)
-            report('Świat udostępniony. Pozostali gracze mogą odświeżyć listę.')
+            report('Udostępniono świat „'+name+'”.')
         elif a=='host':
             def approve(before,head):
                 if proof!=before+head:
@@ -218,7 +218,7 @@ def action(a,name,proof):
             update(remote={**view['remote'],name:{'host':user,'own':True,'head':sha}})
             l.play(sha,user,report)
             update(remote={**view['remote'],name:{'host':'','number':l.verify(l.local())}})
-            report('Zapis wysłany. Świat jest wolny.')
+            report('Wysłano zapis „'+name+'”.')
         elif a in ('finish','unlock'):
             l.closed()
             head,lock=l.fetch()
@@ -239,7 +239,10 @@ def worker(a,name,proof):
         update(error=True,msg=str(exc)[:600]+'  '+('Sprawdź status przed ponowną próbą.' if a=='host' else ''))
     finally:
         try:
-            update(worlds=scan())
+            if a not in ('refresh','connect') or not view['error']:
+                update(worlds=scan())
+        except OSError as exc:
+            update(error=True,msg='Nie udało się odczytać listy światów. '+str(exc))
         finally:
             update(busy=False)
 
@@ -252,8 +255,14 @@ def start(a,name,proof):
             l.check(row and ((row['source']=='GitHub' and a in ('status','host','finish','unlock')) or
                     (row['source']!='GitHub' and a=='local') or
                     (a=='publish' and row['source']=='Lokalnie' and row['share'])), 'Odśwież listę światów.')
-        update(target=name,busy=True,msg='Przygotowuję…',error=False,confirm='')
+        update(target=name if a not in ('refresh','connect','join','new') else '',busy=True,msg='Przygotowuję…',error=False,confirm='')
         threading.Thread(target=worker,args=(a,name,proof)).start()
+
+def render_page():
+    page=(ROOT/'panel.html').read_text(encoding='utf8')
+    for ext in ('css','js'):
+        page=page.replace('/* '+ext+' */',(ROOT/('panel.'+ext)).read_text(encoding='utf8'))
+    return page.encode('utf8')
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):
@@ -270,7 +279,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path!='/' or self.headers.get('Host')!=addr:
             return self.send_error(404)
-        self.reply((ROOT/'panel.html').read_bytes(),'text/html')
+        self.reply(render_page(),'text/html')
     def do_POST(self):
         global last
         if self.headers.get('Host')!=addr or self.headers.get('Origin')!='http://'+addr or self.headers.get('X-Key')!=TOKEN:
@@ -293,7 +302,7 @@ def show(url):
                for s in ('Microsoft/Edge/Application/msedge.exe','Google/Chrome/Application/chrome.exe')]
     for p in paths:
         if p.is_file():
-            subprocess.Popen([str(p),'--app='+url,'--window-size=960,675'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            subprocess.Popen([str(p),'--app='+url,'--window-size=825,625'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             return
     webbrowser.open(url)
 
@@ -302,7 +311,6 @@ if __name__=='__main__':
         load_config()
     except (ValueError,KeyError,OSError,RuntimeError,TypeError,AttributeError):
         update(error=True,msg='Nie udało się odczytać konfiguracji. Podaj adres ponownie.')
-    view['worlds']=scan()
     if view['repo']:
         start('refresh','','')
     if '--native' in sys.argv:

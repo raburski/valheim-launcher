@@ -1,7 +1,8 @@
 import runpy,sys,ctypes,os
 from pathlib import Path
 try:
-    os.chdir(Path(__file__).resolve().parent)
+    sys.dont_write_bytecode=True
+    os.chdir(Path(__file__).resolve().parent/'src')
     sys.path.insert(0,os.getcwd())
     runpy.run_path('panel.py',run_name='__main__')
 except Exception as e:

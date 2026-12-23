@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f9f9fa;
+  --paper: #fff;
+  --text: #202327;
+  --sub: #61666e;
+  --line: #dadde1;
+  --hover: #eff1f3;
+  --accent: #225caa;
+  --focus: #dfeafa;
+  --active: #123e7c;
+  --danger: #ad3025;
+  --free: #21744f;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #202123;
+    --paper: #282a2d;
+    --text: #f1f2f3;
+    --sub: #b3b7be;
+    --line: #414348;
+    --hover: #35383c;
+    --accent: #2668bd;
+    --focus: #233f63;
+    --active: #e4efff;
+    --danger: #ff9e92;
+    --free: #8ad6b0;
+  }
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, p { margin: 0 }
+h1 { font-size: 21px; font-weight: 650; letter-spacing: -.4px }
+p, summary, #startup, #message, #feedback { color: var(--sub) }
+button, input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 6px;
+  padding: 6px 13px;
+}
+button { cursor: pointer; font-weight: 500; white-space: nowrap }
+button:hover:enabled { background: var(--hover) }
+button:disabled { cursor: default; opacity: .56 }
+:focus-visible { outline: 2px solid #639ee9; outline-offset: 2px }
+.primary { background: var(--accent); border-color: transparent; color: white; min-width: 100px }
+.primary:hover:enabled { background: #1a509f }
+.danger, #message.error, #feedback.error, #startup.error { color: var(--danger) }
+#setup { max-width: 460px; padding: 0 24px; margin: max(32px,14vh) auto }
+#setup p { margin: 9px 0 22px }
+label { display: block; font-weight: 500; font-size: 13px }
+input { display: block; width: 100%; padding: 9px; margin: 6px 0 14px }
+summary { cursor: pointer; font-size: 13px }
+details { border-top: 1px solid var(--line); padding-top: 12px }
+code { font-size: 13px; user-select: all }
+#startup { text-align: center; margin: 25vh auto; padding: 20px }
+main { max-width: 1100px; height: 100vh; min-height: 375px; margin: auto; padding: 21px 25px 16px; display: flex; flex-direction: column }
+header, .actions, #settings { display: flex; align-items: center; gap: 8px }
+header { margin-bottom: 16px }
+header button { background: transparent; border: none; padding: 6px; color: var(--sub); font-size: 13px }
+svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none }
+#settings { margin-left: auto; max-width: 64% }
+#settings span, .columns span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#library { flex: 1; min-height: 104px; border: 1px solid var(--line); border-radius: 8px; overflow: auto; background: var(--paper) }
+.columns { display: grid; grid-template-columns: minmax(100px, 2fr) 1fr .8fr 1.25fr; gap: 12px; align-items: center; width: 100%; padding: 11px 15px; text-align: left }
+div.columns { position: sticky; top: 0; z-index: 1; font-size: 12px; font-weight: 550; padding-block: 8px; background: var(--bg); border-bottom: 1px solid var(--line); color: var(--sub) }
+button.columns { border: none; border-radius: 0; font-weight: 400; font-size: 13px; color: var(--sub) }
+button.columns span:first-child { font-weight: 550; font-size: 14px; color: var(--text) }
+button.columns[aria-pressed=true] { background: var(--focus); color: var(--active) }
+button.columns:focus-visible { outline-offset: -2px }
+.columns span:nth-child(3) { font-variant-numeric: tabular-nums }
+.free { color: var(--free) }
+#empty { text-align: center; padding: 36px 10px }
+#empty p { margin-top: 6px }
+#message, #feedback { min-height: 39px; max-height: 95px; overflow: auto; font-size: 13px; padding: 10px 0; overflow-wrap: anywhere }
+#message.busy::before, #feedback.busy::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; border: 2px solid var(--line);
+  border-top-color: currentColor; border-radius: 50%; margin-right: 7px; vertical-align: -2px; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+.actions { flex-wrap: wrap; justify-content: flex-end }
+#join { margin-right: auto }
+#hint { margin-top: 12px; font-size: 13px; min-height: 38px; overflow-wrap: anywhere }
+@media(max-width: 630px) {
+  main { padding: 12px }
+  .columns { grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; padding: 10px }
+  .columns span:nth-child(3) { display: none }
+  button { padding: 6px 9px }
+}

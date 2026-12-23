@@ -28,7 +28,7 @@ func checkBridge() throws {
 }
 
 final class Panel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandlerWithReply {
-    let window = NSWindow(contentRect: NSRect(x:0,y:0,width:960,height:675),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
+    let window = NSWindow(contentRect: NSRect(x:0,y:0,width:810,height:555),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
     let task = Process(), input = Pipe(), output = Pipe(), errors = Pipe()
     let test = CommandLine.arguments.contains("--smoke")
     var web: WKWebView!
@@ -38,7 +38,7 @@ final class Panel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
     func applicationDidFinishLaunching(_ note: Notification) {
         window.title="Przystań • Valheim"
         window.delegate=self
-        window.minSize=NSSize(width:710,height:550)
+        window.minSize=NSSize(width:620,height:450)
         window.isReleasedWhenClosed=false
         window.center()
         let config=WKWebViewConfiguration()
@@ -51,7 +51,12 @@ final class Panel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
         if !test { window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps:true) }
         do {
             let folder=Bundle.main.resourceURL!
-            let html=try String(contentsOf:folder.appendingPathComponent("panel.html"),encoding:.utf8)
+            func resource(_ filename:String) throws -> String {
+                try String(contentsOf:folder.appendingPathComponent(filename), encoding:.utf8)
+            }
+            let html=try resource("panel.html")
+                .replacingOccurrences(of:"/* css */", with:resource("panel.css"))
+                .replacingOccurrences(of:"/* js */", with:resource("panel.js"))
             try configure(task, folder, test)
             task.standardInput=input; task.standardOutput=output; task.standardError=errors
             errors.fileHandleForReading.readabilityHandler={ h in
@@ -84,7 +89,7 @@ final class Panel: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDelega
             if test {
                 DispatchQueue.main.asyncAfter(deadline:.now()+0.4){
                     self.web.evaluateJavaScript("document.getElementById('setupTitle').textContent"){ v,e in
-                        guard let label=v as? String,label.contains("repozytorium") else {self.fail("Brak interfejsu");return}
+                        guard let label=v as? String,label.contains("Repozytorium") else {self.fail("Brak interfejsu");return}
                         print("OK: "+label);self.stop();exit(0)
                     }
                 }
