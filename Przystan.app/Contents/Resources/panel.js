@@ -21,7 +21,8 @@ function rowFor(world) {
   const session = shared ? state.remote[world.name] : null
   const version = shared ? session?.number : world.num
   const label = !shared ? '—' : session?.host ? (session.own ? 'Twoja sesja' : session.host)
-    : session?.number ? 'Wolny' : 'Nie sprawdzono'
+    : session?.checking ? 'Sprawdzanie…' : session?.unavailable ? 'Brak danych'
+    : session?.checked || session?.number ? 'Wolny' : 'Nie sprawdzono'
   const cells = [world.name, world.source, version ? '#' + version : '—', label]
   button.className = 'columns'
   button.setAttribute('aria-pressed', String(selected === world.name))
@@ -63,6 +64,7 @@ function render() {
   if (focusList) $('list').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
   $('empty').hidden = Boolean(world) || busy
   $('status').hidden = !shared
+  $('status').textContent = session?.unavailable ? 'Sprawdź sesję' : 'Sprawdź zapis'
   $('publish').hidden = world?.source !== 'Lokalnie' || !world.share
   $('finish').hidden = !session?.own
   $('unlock').hidden = !occupied || busy
@@ -80,6 +82,7 @@ function render() {
 
   const hint = !world || busy ? '' : conflict ? 'Kopia lokalna trafi do archiwum. Gra użyje wersji z GitHuba.'
     : occupied ? 'Rezerwacja: ' + session.host + (session.since ? ' · ' + session.since : '')
+    : session?.unavailable ? 'Nie udało się odczytać rezerwacji. Sprawdź sesję lub odśwież listę.'
     : shared ? 'W grze wybierz „' + selected + '”. Dla kilku graczy włącz Start Server. Po wyjściu poczekaj na wysłanie zapisu.'
     : world.source === 'Steam Cloud' ? 'Aby udostępnić świat, przenieś go w grze do zapisów lokalnych, zapisz i odśwież listę.'
     : 'Gra lokalna. Wybierz „' + selected + '” w menu Valheima.'

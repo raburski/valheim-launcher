@@ -114,13 +114,48 @@ def discover():
     l.setup()
     names={}
     for line in l.git('ls-remote','--heads',l.URL,'refs/heads/world',PREFIX+'*','refs/heads/worlds/*').decode().splitlines():
-        ref=line.split('\t')[-1]
+        head,ref=line.split('\t',1)
         l.check(ref.startswith(PREFIX),'Starszy układ gałęzi. Przenieś zapisy do world/Nazwa przed połączeniem.')
         name=ref[len(PREFIX):].replace('%20',' ')
         l.check(valid(name) and branch(name)==ref,'Nieobsługiwana gałąź świata: '+ref)
         l.check(name.casefold() not in {n.casefold() for n in names},'Kolizja nazw światów.')
-        names[name]={}
+        names[name]={'head':head,'checking':True}
     return names
+
+def read_session(repo, name, head):
+    # Use the exact revision reported by ls-remote, without downloading world data.
+    body = l.run('gh', 'api', '--hostname', 'github.com',
+                 f'repos/{repo}/contents/session.json?ref={head}',
+                 '-H', 'Accept: application/vnd.github.raw+json', timeout=15)
+    lock = json.loads(body)
+    if not isinstance(lock, dict) or (lock and not (
+        isinstance(lock.get('user'), str) and lock['user'] and
+        isinstance(lock.get('since'), str)
+    )):
+        raise ValueError('Invalid session metadata')
+    own = False
+    path = DATA/'repos'/repo.lower()/'worlds'/name/'state.json'
+    if lock and path.is_file():
+        local = json.loads(path.read_text(encoding='utf8'))
+        own = local.get('head') == head and local.get('ready') is True
+    return {'head':head, 'host':lock.get('user',''), 'since':lock.get('since',''),
+            'own':own, 'checked':True}
+
+
+def preview_sessions(repo, entries):
+    for name, entry in entries:
+        with guard:
+            if view['repo'] != repo or view['remote'].get(name) is not entry:
+                continue
+        try:
+            status = read_session(repo, name, entry['head'])
+        except (OSError, ValueError, RuntimeError, AttributeError, subprocess.TimeoutExpired):
+            status = {'unavailable':True}
+        with guard:
+            # A newer refresh, reservation or manual check takes precedence.
+            if view['repo'] == repo and view['remote'].get(name) is entry:
+                view['remote'][name] = status
+
 
 def refresh():
     report('Szukam wspólnych światów na GitHubie…')
@@ -244,7 +279,12 @@ def worker(a,name,proof):
         except OSError as exc:
             update(error=True,msg='Nie udało się odczytać listy światów. '+str(exc))
         finally:
-            update(busy=False)
+            with guard:
+                update(busy=False)
+                if a in ('connect','refresh') and not view['error']:
+                    entries = list(view['remote'].items())
+                    threading.Thread(target=preview_sessions, args=(view['repo'],entries),
+                                     daemon=True).start()
 
 def start(a,name,proof):
     with guard:

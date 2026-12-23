@@ -41,7 +41,7 @@ winget install --id Python.Python.3.13 -e
 
 - **Zarezerwuj i graj** pobiera wskazany świat. W menu Valheima wybierz ten sam świat. Aby grać razem, włącz Start Server i ustaw hasło. Host wychodzi ostatni i czeka na potwierdzenie wysłania zapisu.
 - **Dołącz do gry** otwiera Valheim. Wybierz hosta w menu znajomych. **Graj** dla świata lokalnego lub Steam Cloud pomija GitHub.
-- **Sprawdź sesję** pobiera stan rezerwacji i numer zapisu na GitHubie. Kreska oznacza brak danych. Rezerwacja nie gwarantuje, że serwer już działa.
+- Po otwarciu panelu i odświeżeniu listy aplikacja sprawdza rezerwacje w tle, pobierając tylko plik session.json każdego świata. **Sprawdź zapis** pobiera pełny zapis z GitHuba, sprawdza pliki i pokazuje numer wersji. Przy błędzie odczytu rezerwacji użyj **Sprawdź sesję**. Kreska oznacza brak danych. Rezerwacja nie gwarantuje, że serwer już działa.
 - Po awarii zamknij grę i na komputerze hosta wybierz **Sprawdź sesję** i **Wyślij zapis**. **Odblokuj awaryjnie** zostawia na GitHubie stan sprzed sesji. Używaj tylko po uzgodnieniu z hostem, gdy nie ma zmian do wysłania.
 
 ## Pliki i rozwój

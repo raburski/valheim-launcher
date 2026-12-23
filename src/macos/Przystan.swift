@@ -2,7 +2,7 @@ import Cocoa
 import WebKit
 
 func configure(_ task:Process,_ folder:URL,_ test:Bool) throws {
-            let path="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+            let path="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin"
             guard let python=path.split(separator:":").map({String($0)+"/python3"}).first(where:{FileManager.default.isExecutableFile(atPath:$0)}) else { throw NSError(domain:"Przystan",code:1,userInfo:[NSLocalizedDescriptionKey:"Brak Pythona 3.9 lub nowszego."]) }
             task.executableURL=URL(fileURLWithPath:python)
             task.currentDirectoryURL=folder
