@@ -1,0 +1,106 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Przystań • Valheim</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e191d;color:#e7ece6;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body,button{letter-spacing:.1px}button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:10px 15px;border-radius:8px;text-align:left}button:hover{background:#ffffff10}button:disabled{opacity:.48;cursor:default}button:focus-visible{outline:2px solid #e3be81}header,section,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:14px 26px;border-bottom:1px solid #ffffff16;background:#101f23}header strong{font:23px Georgia,serif}header b,small{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d8b780;font-weight:600}.logo{font:32px Georgia;color:#f3cb85}main{display:grid;grid-template-columns:255px 1fr;min-height:calc(100vh - 74px)}aside{background:#122126;border-right:1px solid #ffffff10;padding:24px 14px}aside small{display:block;margin:0 14px 14px;color:#94aeaf}#list button{display:block;width:100%;margin-bottom:5px;overflow-wrap:anywhere;border-left:3px solid transparent}#list .on{background:#243b3d;border-color:#edbd74;color:#ffda9c}#list span{display:block;color:#9aafaf;font-size:12px;margin-top:2px}.muted,p{color:#b2c5c4}article{padding:26px clamp(20px,4vw,55px);min-width:0;max-width:960px;width:100%;margin:auto}h1{font:normal clamp(30px,4vw,50px) Georgia,serif;margin:6px 0;overflow-wrap:anywhere}h3{margin:20px 0 5px;font-size:17px}p{margin:5px 0 18px;max-width:68ch}#hero{position:relative;overflow:hidden;border-radius:14px;background:#1a393f;padding:26px;min-height:163px;isolation:isolate}#hero svg{position:absolute;right:0;bottom:0;height:100%;z-index:-2}#hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#19383f 6%,transparent 105%);z-index:-1}#badge{font-size:13px;color:#e3efea}.primary{background:#edc083;color:#1e2927;font-weight:650;padding:12px 20px}.primary:hover{background:#ffda9c}.border{border:1px solid #567173}.link{color:#abcfca;font-size:14px}.warn{color:#ffb397}section{justify-content:start;flex-wrap:wrap}footer{margin-top:22px;align-items:start;justify-content:start;border-top:1px solid #ffffff1a;padding-top:16px;color:#a6c6c2;overflow-wrap:anywhere;font-size:14px}i{display:block;width:8px;height:8px;background:#87c9ac;border-radius:50%;margin-top:6px;flex:none}footer.busy i{background:#edc083;animation:pulse 1s infinite alternate}footer.warn i{background:#ff9778}@keyframes pulse{to{opacity:.25}}[hidden]{display:none!important}#tools{margin-top:10px}#refresh{margin-top:12px}#note{font-size:13px;margin-top:12px}a{color:#dfbd85}@media(max-width:680px){main{display:block}aside{padding:12px}aside small,header b{display:none}#list{display:flex;overflow:auto}#list button{min-width:145px}article{padding:16px}header{padding:10px}#refresh{margin:0}header button{font-size:13px}}
+
+#setup{max-width:570px;margin:clamp(25px,9vh,100px) auto;padding:34px;border:1px solid #30494c;background:linear-gradient(145deg,#1c363b,#122126);border-radius:20px}
+#setup h1{font-size:34px;margin:12px 0}#setup label{display:block;margin-bottom:7px;color:#ccdada}input{width:100%;background:#0e191d;color:#fff;font:inherit;padding:13px;border-radius:8px;border:1px solid #577575}input:focus{outline:2px solid #e3be81}
+#feedback{margin:12px 0;min-height:24px;overflow-wrap:anywhere}#settings{border-top:1px solid #30494c;margin-top:16px;width:100%;overflow-wrap:anywhere;font-size:13px;color:#b2c5c4}#settings strong{display:block;color:#edc083;margin-top:6px}#empty{padding:28px;background:#19383f;border-radius:14px}#empty h1{font-size:32px}
+</style>
+<header><div class="line"><span class="logo">ᛉ</span><strong>Przystań</strong><b>Valheim</b></div><button id="join" class="border">Dołącz do gry ↗</button></header>
+<form id="setup" hidden>
+<small>Przystań　/　Konfiguracja</small>
+<h1 id="setupTitle">Połącz repozytorium zapisów</h1>
+<p>Podaj adres prywatnego repozytorium GitHub, do którego masz prawo zapisu. Wszyscy gracze korzystają z tego samego adresu.</p>
+<label for="repoInput">Adres GitHub</label>
+<input id="repoInput" placeholder="https://github.com/grupa/valheim-saves" autocomplete="off" spellcheck="false" required maxlength="200">
+<p style="font-size:13px;margin-top:8px">Możesz też wpisać właściciel/repo. Aplikacja użyje konta z GitHub CLI. Nie wklejaj tokenu.</p>
+<section><button class="primary" type="submit" id="connect">Połącz i pobierz listę</button><button class="link" type="button" hidden id="cancel">Anuluj</button></section>
+<div id="feedback" role="status"></div>
+</form>
+<main hidden><aside><small>Twoje światy</small><div id="list"></div><button class="link" id="refresh">↻　Odśwież z GitHuba</button><button id="settings"><span id="repoLabel"></span><strong>Zmień repozytorium</strong></button></aside>
+<article><div id="empty" hidden><small>Biblioteka</small><h1>Brak światów</h1><p>Utwórz lokalny świat w Valheimie, zapisz go i zamknij grę. Potem odśwież listę i wybierz „Udostępnij na GitHubie”.</p><button id="create" class="primary">Uruchom Valheim</button></div><div id="details">
+<div id="hero">
+<svg viewBox="0 0 550 180" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#486d73"/><stop offset=".65" stop-color="#dda775"/><stop offset="1" stop-color="#52797a"/></linearGradient><path id="fir" d="M0 0L-6 16L-3 15L-10 27L-5 25L-14 40L-7 38L-17 55H17L7 38L14 40L5 25L10 27L3 15L6 16Z"/></defs>
+<path fill="url(#sky)" d="M0 0H550V180H0Z"/><circle cx="421" cy="65" r="31" fill="#ffe4ae"/>
+<path fill="#6c8582" d="M0 120L223 68L251 86L330 22L395 91L415 79L439 94L531 27L550 36V140H0Z"/>
+<path fill="#d3d2b9" d="M286 58L330 22L373 68L336 43L329 48L322 40Z M489 58L531 27L550 36V46L533 38L525 48L523 40Z"/>
+<path fill="#30555a" d="M0 80L280 55L352 105L409 126L467 112L550 68V137H0Z"/>
+<path fill="#648b8a" d="M0 132H550V180H0Z"/><path fill="#d0b690" d="M358 139H458L398 142L439 145L383 146L421 149L354 151L410 153L312 155L395 150L373 144L417 141Z"/>
+<g fill="#102b31"><path d="M550 112L487 135L468 151L419 161L354 180H550Z"/><use href="#fir" transform="translate(528 21) scale(2.1)"/><use href="#fir" transform="translate(489 55) scale(1.6)"/><use href="#fir" transform="translate(464 97) scale(1.1)"/><use href="#fir" transform="translate(441 119) scale(.74)"/></g></svg>
+<small id="source"></small><h1 id="name"></h1><div id="badge"></div></div>
+<h3 id="title"></h3><p id="guide"></p>
+<section><button class="primary" id="play"></button><button class="border" id="status">Sprawdź status</button><button class="border" id="publish">Udostępnij na GitHubie</button></section>
+<div id="note" class="muted"></div>
+<section id="tools"><button class="border" id="finish">Wyślij zapis i zakończ sesję</button><button id="unlock" class="warn">Awaryjnie odblokuj</button><button id="replace" class="border">Zachowaj kopię i pobierz z GitHuba</button></section>
+</div><footer><i></i><span id="message" role="status"></span></footer>
+</article></main>
+<script>
+const $=id=>document.getElementById(id),key=location.hash.slice(1)
+let editing=false,current='',data,seq=0,last='',pending=false
+function render(){
+ const setup=!data.repo||editing
+ $('setup').hidden=!setup;document.querySelector('main').hidden=setup;$('join').hidden=setup
+ $('cancel').hidden=!data.repo
+ $('repoLabel').textContent=data.repo
+ $('feedback').textContent=data.busy||data.error?data.msg:''
+ $('feedback').className=data.error?'warn':'muted'
+ $('repoInput').disabled=data.busy
+ document.querySelectorAll('button').forEach(b=>b.disabled=data.busy)
+ $('message').textContent=data.msg;document.querySelector('footer').className=data.busy?'busy':data.error?'warn':''
+ if(setup)return
+ const w=data.worlds.find(w=>w.name===current)||data.worlds[0]
+ $('empty').hidden=!!w;$('details').hidden=!w
+ if(!w){$('list').replaceChildren();return}
+ current=w.name
+ const shared=w.source==='GitHub',s=data.remote[current]||{},busy=data.busy
+ $('list').replaceChildren(...data.worlds.map(r=>{
+ let b=document.createElement('button'),t=document.createElement('span');b.textContent=r.name;t.textContent=r.source+(r.num?' · #'+r.num:'');b.append(t);b.className=r===w?'on':''
+ b.onclick=()=>{current=r.name;data.confirm='';render()};return b}))
+ $('source').textContent=shared?'GitHub · świat wspólny':w.source
+ $('name').textContent=w.name
+ $('badge').textContent=shared?(s.host?'Host · '+s.host:s.number?'Wolny · zapis #'+s.number:'Status sesji do sprawdzenia'):(w.num?'Zapis #'+w.num:'Wybierz w menu gry')
+ $('title').textContent=shared?'Graj solo lub jako host':'Graj przez Steam'
+ $('guide').textContent=(shared?'Pobiorę świat i zarezerwuję go dla Ciebie. ':'')+'W menu Valheima wybierz „'+w.name+'”. Aby zaprosić innych, zaznacz „Start Server” i ustaw hasło.'
+ $('play').textContent=shared?'▶　Zarezerwuj i graj':'▶　Uruchom Valheim'
+ $('status').hidden=!shared;$('publish').hidden=w.source!=='Lokalnie'||!w.share
+ $('finish').hidden=!shared||!s.own;$('unlock').hidden=!shared||!s.host
+ $('replace').hidden=!data.confirm||current!==data.target
+ $('note').textContent=shared?'Po wyjściu z gry poczekaj na potwierdzenie wysyłki. Po awarii sprawdź status, aby odzyskać sesję.':w.source==='Steam Cloud'?'Ten zapis obsługuje Steam. Aby go udostępnić, przenieś świat do zapisów lokalnych w Valheimie, wczytaj, zapisz i zamknij grę. Następnie odśwież listę.':'Bez synchronizacji z GitHubem. Udostępnianie wymaga lokalnego zapisu w formacie 1.0.'
+ $('message').textContent=data.msg;document.querySelector('footer').className=busy?'busy':data.error?'warn':''
+ document.querySelectorAll('button').forEach(b=>b.disabled=busy)
+ $('play').disabled=busy||!!s.host||!$('replace').hidden
+ $('play').onclick=()=>api(shared?'host':'local')
+ $('finish').onclick=()=>{if(confirm('Wysłać lokalny zapis i zwolnić blokadę?'))api('finish',s.head)}
+ $('unlock').onclick=()=>{if(prompt('Pozostanie stan sprzed sesji. Upewnij się, że host zakończył grę i nie ma zmian do wysłania. Wpisz ODBLOKUJ.')==='ODBLOKUJ')api('unlock',s.head)}
+}
+async function api(a='',proof=''){
+ if(!a&&pending)return
+ let n=++seq;pending=true
+ try{
+ const bridge=window.webkit?.messageHandlers?.syncPanel
+ let d
+ if(bridge){d=await bridge.postMessage({a,name:current,proof})}
+ else{
+ let r=await fetch('/',{method:'POST',headers:{'X-Key':key},body:JSON.stringify({a,name:current,proof})})
+ d=await r.json()}
+ if(n!==seq)return
+ if(d.failure){alert(d.failure);return}
+ if(d.repo&&!d.error&&!d.busy&&connectionPending){editing=false;connectionPending=false;current=''}
+ if(d.error&&!d.busy)connectionPending=false
+ let raw=JSON.stringify(d);if(raw!==last||a){last=raw;data=d;render()}
+ }catch(e){$('message').textContent='Brak połączenia z lokalną aplikacją. Otwórz ją ponownie.'}
+ finally{if(n===seq)pending=false}
+}
+let connectionPending=false
+$('setup').onsubmit=e=>{e.preventDefault();if(!data.busy){connectionPending=true;api('connect',$('repoInput').value.trim())}}
+$('settings').onclick=()=>{editing=true;connectionPending=false;$('repoInput').value=data.repo;render();$('repoInput').focus();$('repoInput').select()}
+$('cancel').onclick=()=>{editing=false;connectionPending=false;render()}
+$('create').onclick=()=>api('new')
+$('refresh').onclick=()=>api('refresh');$('status').onclick=()=>api('status')
+$('join').onclick=()=>{if(confirm('Otworzę Valheim bez synchronizacji. Wybierz „Dołącz do gry” i znajdź hosta przez Steam.'))api('join')}
+$('publish').onclick=()=>{if(confirm('Wysłać świat „'+current+'” do prywatnego repozytorium '+data.repo+'? Dostęp uzyskają wszyscy współpracownicy.'))api('publish')}
+$('replace').onclick=()=>{if(confirm('Lokalny zapis pozostanie w kopii zapasowej. Kontynuować na wersji z GitHuba?'))api('host',data.confirm)}
+api();setInterval(()=>api(),1500)
+</script></html>
